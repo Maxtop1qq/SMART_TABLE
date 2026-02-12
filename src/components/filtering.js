@@ -1,72 +1,34 @@
-import {createComparison, defaultRules} from "../lib/compare.js";
+import { createComparison, defaultRules } from "../lib/compare.js";
 
 export function initFiltering(elements, indexes) {
-    // @todo: #4.1 — заполнить выпадающие списки опциями
-    Object.keys(indexes).forEach((elementName) => {
-        elements[elementName].append(
-            ...Object.values(indexes[elementName])
-                .map(name => {
-                    const option = document.createElement('option');
-                    option.value = name;
-                    option.textContent = name;
-                    return option;
-                })
-        );
-    });
+  console.log();
+  console.log(indexes);
+  console.log(Object.keys(indexes));
+  Object.keys(indexes).forEach((element) => {
+    elements[element].append(
+      ...Object.values(indexes[element]).map((el) => {
+        const option = document.createElement("option");
+        option.value = el;
+        option.textContent = el;
 
-    // @todo: #4.3 — настроить компаратор
-    const compare = createComparison(defaultRules);
+        return option;
+      }),
+    );
+  });
 
-    return (data, state, action) => {
-        // @todo: #4.2 — обработать очистку поля
-        if (action && action.name === 'clear') {
-            const fieldName = action.dataset.field;
-            const input = action.closest('.filter-row').querySelector(`[name="${fieldName}"]`);
-            
-            if (input.value) {
-                console.log(input);
-                input.value = '';
-                state[fieldName] = '';
-            }
-        }
+  const compare = createComparison(defaultRules);
 
-        // @todo: #4.5 — отфильтровать данные используя компаратор
-        return data.filter(row => compare(row, state));
+  return (data, state, action) => {
+    console.log(state);
+    if (action && action.name === "clear") {
+      const input = action.closest(".filter-wrapper").querySelector("input");
+      const field = action.dataset.field;
+      if (input.value) {
+        input.value = "";
+        state[field] = "";
+      }
     }
+
+    return data.filter((el) => compare(el, state));
+  };
 }
-
-// import {createComparison, defaultRules} from "../lib/compare.js";
-
-// export function initFiltering(elements, indexes) {
-//     // @todo: #4.1 — заполнить выпадающие списки опциями
-//     Object.keys(indexes).forEach((elementName) => {
-//         elements[elementName].append(
-//             ...Object.values(indexes[elementName])
-//                 .map(name => {
-//                     const option = document.createElement('option');
-//                     option.value = name;
-//                     option.textContent = name;
-//                     return option;
-//                 })
-//         );
-//     });
-
-//     // @todo: #4.3 — настроить компаратор
-//     const compare = createComparison(defaultRules);
-
-//     return (data, state, action) => {
-//         // @todo: #4.2 — обработать очистку поля
-//         if (action && action.name === 'clear') {
-//             const fieldName = action.dataset.field;
-//             const input = action.closest('.filter-row').querySelector(`[name="${fieldName}"]`);
-            
-//             if (input) {
-//                 input.value = '';
-//                 state[fieldName] = '';
-//             }
-//         }
-
-//         // @todo: #4.5 — отфильтровать данные используя компаратор
-//         return data.filter(row => compare(row, state));
-//     }
-// }

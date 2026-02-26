@@ -1,27 +1,24 @@
-import { createComparison, defaultRules } from "../lib/compare.js";
+export function initFiltering(elements) {
 
-export function initFiltering(elements, indexes) {
-  console.log();
-  console.log(indexes);
-  console.log(Object.keys(indexes));
-  Object.keys(indexes).forEach((element) => {
-    elements[element].append(
-      ...Object.values(indexes[element]).map((el) => {
-        const option = document.createElement("option");
-        option.value = el;
-        option.textContent = el;
+  function updateFiltering(elements, indexes) {
+ 
 
-        return option;
-      }),
-    );
-  });
+    Object.keys(indexes).forEach((element) => {
+      elements[element].append(
+        ...Object.values(indexes[element]).map((el) => {
+          const option = document.createElement("option");
+          option.value = el;
+          option.textContent = el;
 
-  const compare = createComparison(defaultRules);
-
-  return (data, state, action) => {
-    console.log(state);
+          return option;
+        }),
+      );
+    });
+  }
+  function applyFiltering(query, state, action) {
     if (action && action.name === "clear") {
       const input = action.closest(".filter-wrapper").querySelector("input");
+
       const field = action.dataset.field;
       if (input.value) {
         input.value = "";
@@ -29,6 +26,15 @@ export function initFiltering(elements, indexes) {
       }
     }
 
-    return data.filter((el) => compare(el, state));
-  };
+    const filter = {};
+    // return data.filter((el) => compare(el, state));
+    Object.keys(elements).forEach((key) => {
+      if (elements[key].value) {
+        const inputValue = elements[key].value;
+        filter[`filter[${elements[key].name}]`] = inputValue;
+      }
+    });
+    return Object.assign({}, query, filter);
+  }
+  return { applyFiltering, updateFiltering };
 }
